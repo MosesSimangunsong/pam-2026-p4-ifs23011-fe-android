@@ -10,12 +10,14 @@ import org.delcom.pam_p4_ifs23011.ui.UIApp
 import org.delcom.pam_p4_ifs23011.ui.theme.DelcomTheme
 // Ubah import dari PlantViewModel ke BajuViewModel
 import org.delcom.pam_p4_ifs23011.ui.viewmodels.BajuViewModel
+import org.delcom.pam_p4_ifs23011.ui.viewmodels.PlantViewModel
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     // Ubah inisialisasi ViewModel menjadi BajuViewModel
     private val bajuViewModel: BajuViewModel by viewModels()
+    private val plantViewModel: PlantViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,7 +26,8 @@ class MainActivity : ComponentActivity() {
             DelcomTheme {
                 UIApp(
                     // Ubah parameter yang dikirimkan ke UIApp
-                    bajuViewModel = bajuViewModel
+                    bajuViewModel = bajuViewModel,
+                    plantViewModel = plantViewModel
                 )
             }
         }

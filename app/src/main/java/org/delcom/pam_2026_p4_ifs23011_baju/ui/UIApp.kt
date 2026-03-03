@@ -25,12 +25,15 @@ import org.delcom.pam_p4_ifs23011.ui.screens.BajuEditScreen
 import org.delcom.pam_p4_ifs23011.ui.screens.BajuScreen
 import org.delcom.pam_p4_ifs23011.ui.screens.ProfileScreen
 import org.delcom.pam_p4_ifs23011.ui.viewmodels.BajuViewModel
+import org.delcom.pam_p4_ifs23011.ui.screens.PlantsScreen
+import org.delcom.pam_p4_ifs23011.ui.viewmodels.PlantViewModel
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun UIApp(
     navController: NavHostController = rememberNavController(),
-    bajuViewModel: BajuViewModel
+    bajuViewModel: BajuViewModel,
+    plantViewModel: PlantViewModel
 ) {
     // Inisialisasi SnackbarHostState
     val snackbarHostState = remember { SnackbarHostState() }
@@ -75,6 +78,10 @@ fun UIApp(
                     navController = navController,
                     bajuViewModel = bajuViewModel
                 )
+            }
+
+            composable(ConstHelper.RouteNames.Plants.path) {
+                PlantsScreen(navController = navController, plantViewModel = plantViewModel) // Pastikan plantViewModel di-inject di MainActivity
             }
 
             // Baju Add

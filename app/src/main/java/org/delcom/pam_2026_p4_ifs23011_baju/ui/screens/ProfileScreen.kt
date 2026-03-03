@@ -205,7 +205,7 @@ fun PreviewProfileUI(){
     DelcomTheme {
         ProfileUI(
             profile = ResponseProfile(
-                nama = "Abdullah Ubaid",
+                nama = "Moses Simangunsong",
                 username = "ifs23011",
                 tentang = ""
             )

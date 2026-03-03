@@ -4,20 +4,21 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import org.delcom.pam_p4_ifs23011.network.baju.service.IBajuAppContainer
-import org.delcom.pam_p4_ifs23011.network.baju.service.IBajuRepository
-import org.delcom.pam_p4_ifs23011.network.baju.service.BajuAppContainer
+import org.delcom.pam_p4_ifs23011.network.plants.service.IPlantAppContainer
+import org.delcom.pam_p4_ifs23011.network.plants.service.IPlantRepository
+import org.delcom.pam_p4_ifs23011.network.plants.service.PlantAppContainer
+import org.delcom.pam_p4_ifs23011.network.plants.service.PlantRepository
 
 @Module
 @InstallIn(SingletonComponent::class)
-object BajuModule {
+object PlantModule {
     @Provides
-    fun provideBajuContainer(): IBajuAppContainer {
-        return BajuAppContainer()
+    fun providePlantContainer(): IPlantAppContainer {
+        return PlantAppContainer()
     }
 
     @Provides
-    fun provideBajuRepository(container: IBajuAppContainer): IBajuRepository {
-        return container.bajuRepository
+    fun providePlantRepository(container: IPlantAppContainer): IPlantRepository {
+        return container.plantRepository
     }
 }

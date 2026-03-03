@@ -45,6 +45,8 @@ import androidx.navigation.NavHostController
 import org.delcom.pam_p4_ifs23011.helper.ConstHelper
 import org.delcom.pam_p4_ifs23011.helper.RouteHelper
 import org.delcom.pam_p4_ifs23011.ui.theme.DelcomTheme
+import androidx.compose.material.icons.filled.Nature
+import androidx.compose.material.icons.outlined.Nature
 
 sealed class MenuBottomNav(
     val route: String,
@@ -55,6 +57,8 @@ sealed class MenuBottomNav(
     object Home : MenuBottomNav(ConstHelper.RouteNames.Home.path, "Home", Icons.Outlined.Home, Icons.Filled.Home)
     // Huruf kapital diperbaiki menjadi Baju, dan icon diubah menjadi ShoppingBag
     object Baju : MenuBottomNav(ConstHelper.RouteNames.Baju.path, "Baju", Icons.Outlined.ShoppingBag, Icons.Filled.ShoppingBag)
+
+    object Plants : MenuBottomNav(ConstHelper.RouteNames.Plants.path, "Plants", Icons.Outlined.Nature, Icons.Filled.Nature)
     object Profile : MenuBottomNav(ConstHelper.RouteNames.Profile.path, "Profile", Icons.Outlined.Person, Icons.Filled.Person)
 }
 
@@ -63,6 +67,7 @@ fun BottomNavComponent(navController: NavHostController) {
     val items: List<MenuBottomNav> = listOf(
         MenuBottomNav.Home,
         MenuBottomNav.Baju, // Diubah menjadi Baju (huruf besar)
+        MenuBottomNav.Plants,
         MenuBottomNav.Profile,
     )
 

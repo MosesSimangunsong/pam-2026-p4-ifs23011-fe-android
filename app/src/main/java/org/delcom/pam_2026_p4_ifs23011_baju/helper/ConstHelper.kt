@@ -10,6 +10,13 @@ class ConstHelper {
         Baju(path = "baju"),
         BajuAdd(path = "baju/add"),
 
+        Plants(path = "plants"),
+        PlantAdd(path = "plants/add"),
+
+        PlantsDetail(path = "plants/{plantId}"),
+        PlantsEdit(path = "plants/{plantId}/edit"),
+
+
         // Parameter id diubah menjadi bajuId
         BajuDetail(path = "baju/{bajuId}"),
         BajuEdit(path = "baju/{bajuId}/edit"),

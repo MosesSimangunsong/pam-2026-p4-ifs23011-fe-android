@@ -13,12 +13,16 @@ import java.io.File
 object ToolsHelper {
     // Mengubah fungsi getPlantImageUrl menjadi getBajuImageUrl
     fun getBajuImageUrl(bajuId: String): String{
-        // Mengubah BASE_URL_PANTS_API menjadi BASE_URL_BAJU_API dan endpoint ke baju
+        // Mengubah BASE_URL_PANTS_API menjadi BASE_URL_PANTS_API dan endpoint ke baju
         return "${BuildConfig.BASE_URL_BAJU_API}baju/${bajuId}/image"
     }
 
+    fun getPlantImageUrl(plantId: String): String {
+        return "${BuildConfig.BASE_URL_PANTS_API}plants/${plantId}/image"
+    }
+
     fun getProfilePhotoUrl(): String{
-        // Mengubah BASE_URL_PANTS_API menjadi BASE_URL_BAJU_API
+        // Mengubah BASE_URL_PANTS_API menjadi BASE_URL_PANTS_API
         return "${BuildConfig.BASE_URL_BAJU_API}profile/photo"
     }
 

@@ -24,7 +24,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "BASE_URL_BAJU_API", "\"http://192.168.1.15:8080/\"")
+        buildConfigField("String", "BASE_URL_BAJU_API", "\"https://pam-2026-p4-ifs23011-be.mosessimangunsong.fun:8080/\"")
+        buildConfigField("String", "BASE_URL_PANTS_API", "\"https://pam-2026-p4-ifs18005-be.delcom.org:8080/\"")
     }
 
     buildTypes {

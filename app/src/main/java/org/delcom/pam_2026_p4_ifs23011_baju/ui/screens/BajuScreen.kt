@@ -2,6 +2,7 @@ package org.delcom.pam_p4_ifs23011.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,11 +14,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +58,7 @@ import org.delcom.pam_p4_ifs23011.ui.components.TopAppBarComponent
 import org.delcom.pam_p4_ifs23011.ui.viewmodels.BajuViewModel
 import org.delcom.pam_p4_ifs23011.ui.viewmodels.BajuListUIState
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BajuScreen(
     navController: NavHostController,
@@ -65,6 +71,10 @@ fun BajuScreen(
     var searchQuery by remember {
         mutableStateOf(TextFieldValue(""))
     }
+
+    // Kategori Filter State
+    var selectedCategory by remember { mutableStateOf("Semua") }
+    val categories = listOf("Semua", "Kaos", "Kemeja", "Jaket", "Celana", "Dress", "Batik")
 
     // Muat data
     var bajuList by remember { mutableStateOf<List<ResponseBajuData>>(emptyList()) }
@@ -98,6 +108,21 @@ fun BajuScreen(
         return
     }
 
+    // ==========================================
+    // LOGIKA FILTER LOKAL BERDASARKAN KATEGORI
+    // ==========================================
+    val filteredBajuList = remember(bajuList, selectedCategory) {
+        if (selectedCategory == "Semua") {
+            bajuList
+        } else {
+            bajuList.filter { baju ->
+                // Filter cerdas: cari kata kategori di dalam nama ATAU deskripsi baju
+                baju.nama.contains(selectedCategory, ignoreCase = true) ||
+                        baju.deskripsi.contains(selectedCategory, ignoreCase = true)
+            }
+        }
+    }
+
     fun onOpen(bajuId: String) {
         RouteHelper.to(
             navController = navController,
@@ -110,10 +135,10 @@ fun BajuScreen(
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Top App Bar
+        // Top App Bar dengan Search bawaan Backend
         TopAppBarComponent(
             navController = navController,
-            title = "Daftar Baju",
+            title = "Koleksi Baju",
             showBackButton = false,
             withSearch = true,
             searchQuery = searchQuery,
@@ -124,13 +149,37 @@ fun BajuScreen(
                 fetchBajuData()
             }
         )
+
+        // ==========================================
+        // UI BARU: ROW KATEGORI (FILTER CHIPS)
+        // ==========================================
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(categories) { category ->
+                FilterChip(
+                    selected = selectedCategory == category,
+                    onClick = { selectedCategory = category },
+                    label = { Text(category) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                )
+            }
+        }
+
         // Content
         Box(
             modifier = Modifier
                 .weight(1f)
         ) {
+            // Berikan data yang SUDAH DIFILTER ke BajuUI
             BajuUI(
-                bajuList = bajuList,
+                bajuList = filteredBajuList,
                 onOpen = ::onOpen
             )
 
@@ -176,7 +225,7 @@ fun BajuUI(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(horizontal = 16.dp), // Disesuaikan agar lebih rapi
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         items(bajuList) { baju ->
@@ -187,23 +236,27 @@ fun BajuUI(
         }
     }
 
+    // Tampilan jika data kosong (atau tidak ada yang cocok dengan filter)
     if(bajuList.isEmpty()){
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp),
-            shape = MaterialTheme.shapes.medium,
-            elevation = CardDefaults.cardElevation(4.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-        ) {
-            Text(
-                text = "Tidak ada data baju!",
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
-            )
+                    .padding(16.dp),
+                shape = MaterialTheme.shapes.medium,
+                elevation = CardDefaults.cardElevation(2.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Text(
+                    text = "Item tidak ditemukan. Coba kategori lain!",
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -216,7 +269,7 @@ fun BajuItemUI(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp)
+            .padding(vertical = 6.dp) // Jarak antar card diperkecil sedikit agar padat
             .clickable {
                 onOpen(baju.id)
             },
@@ -227,7 +280,8 @@ fun BajuItemUI(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp)
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             AsyncImage(
                 model = ToolsHelper.getBajuImageUrl(baju.id),
@@ -235,12 +289,12 @@ fun BajuItemUI(
                 placeholder = painterResource(R.drawable.img_placeholder),
                 error = painterResource(R.drawable.img_placeholder),
                 modifier = Modifier
-                    .size(70.dp)
+                    .size(80.dp) // Ukuran gambar diperbesar sedikit
                     .clip(MaterialTheme.shapes.medium),
                 contentScale = ContentScale.Crop
             )
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(16.dp))
 
             Column(
                 modifier = Modifier
@@ -249,16 +303,18 @@ fun BajuItemUI(
                 Text(
                     text = baju.nama,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
                     text = baju.deskripsi,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
